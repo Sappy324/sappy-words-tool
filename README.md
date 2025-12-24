@@ -227,7 +227,7 @@ int customWords = engine.getCustomWordCount();
 ## 📧 联系方式
 
 - GitHub: [@Sappy324](https://github.com/Sappy324)
-- Email: sappy324@example.com
+- Email: sappy324@outlook.com
 
 ## ⭐ Star History
 
