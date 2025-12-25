@@ -28,7 +28,7 @@
 
 ```xml
 <dependency>
-    <groupId>io.github.sappy324</groupId>
+    <groupId>还没搞</groupId>
     <artifactId>sappy-word</artifactId>
     <version>1.0.0</version>
 </dependency>
@@ -37,7 +37,7 @@
 ### Gradle
 
 ```gradle
-implementation 'io.github.sappy324:sappy-word:1.0.0'
+implementation '还没搞:sappy-word:1.0.0'
 ```
 
 ## 🚀 快速开始

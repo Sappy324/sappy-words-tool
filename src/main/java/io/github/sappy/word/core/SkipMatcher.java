@@ -1,13 +1,10 @@
 package io.github.sappy.word.core;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 跳词匹配器
- * <p>
+ * 
  * 处理敏感词中间插入干扰字符的情况
  * 如：敏.感.词、敏*感*词、敏 感 词
  */
@@ -84,14 +81,14 @@ public class SkipMatcher {
 
     /**
      * 在文本中查找跳词匹配
-     *
-     * @param text    待检测文本
+     * 
+     * @param text 待检测文本
      * @param pattern 敏感词模式
      * @return 匹配结果列表
      */
     public List<MatchResult> findSkipMatches(String text, String pattern) {
         List<MatchResult> results = new ArrayList<>();
-
+        
         if (text == null || text.isEmpty() || pattern == null || pattern.isEmpty()) {
             return results;
         }
@@ -103,11 +100,11 @@ public class SkipMatcher {
             SkipMatchResult match = trySkipMatch(text, i, pattern);
             if (match != null && isValidMatch(match)) {
                 results.add(new MatchResult(
-                        pattern,
-                        text.substring(match.startIndex, match.endIndex),
-                        match.startIndex,
-                        match.endIndex,
-                        MatchType.SKIP_CHAR
+                    pattern,
+                    text.substring(match.startIndex, match.endIndex),
+                    match.startIndex,
+                    match.endIndex,
+                    MatchType.SKIP_CHAR
                 ));
             }
         }
@@ -117,6 +114,7 @@ public class SkipMatcher {
 
     /**
      * 尝试从指定位置开始进行跳词匹配
+     * 改进版：将所有非模式字符都视为可跳过的干扰字符
      */
     private SkipMatchResult trySkipMatch(String text, int startIndex, String pattern) {
         int textIndex = startIndex;
@@ -129,21 +127,20 @@ public class SkipMatcher {
             char patternChar = pattern.charAt(patternIndex);
 
             if (textChar == patternChar) {
+                // 字符匹配，继续下一个
                 patternIndex++;
                 textIndex++;
                 consecutiveSkips = 0;
-            } else if (ignorableChars.contains(textChar)) {
+            } else {
+                // 字符不匹配，视为干扰字符，跳过
                 textIndex++;
                 skipCount++;
                 consecutiveSkips++;
-
+                
                 // 连续跳过的字符数超过限制
                 if (consecutiveSkips > maxSkipDistance) {
                     return null;
                 }
-            } else {
-                // 不匹配且不是可忽略字符
-                return null;
             }
         }
 
@@ -161,11 +158,11 @@ public class SkipMatcher {
     private boolean isValidMatch(SkipMatchResult match) {
         int totalLength = match.endIndex - match.startIndex;
         int patternLength = totalLength - match.skipCount;
-
+        
         if (totalLength == 0) {
             return false;
         }
-
+        
         double density = (double) patternLength / totalLength;
         return density >= minCharDensity;
     }

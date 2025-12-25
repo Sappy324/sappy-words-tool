@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 长度替换策略
- * <p>
+ * 
  * 将敏感词替换为相同长度的掩码字符
  */
 public class LengthMaskStrategy implements FilterStrategy {

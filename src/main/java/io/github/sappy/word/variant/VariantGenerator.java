@@ -2,13 +2,11 @@ package io.github.sappy.word.variant;
 
 import io.github.sappy.word.core.MatchType;
 
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 综合变体生成器
- * <p>
+ * 
  * 整合拼音、同音字、形近字变体生成
  */
 public class VariantGenerator {
@@ -20,7 +18,7 @@ public class VariantGenerator {
     private final boolean enableSimilarChar;
 
     public VariantGenerator(boolean enablePinyin, boolean enablePinyinInitial,
-                            boolean enableHomophone, boolean enableSimilarChar) {
+                           boolean enableHomophone, boolean enableSimilarChar) {
         this.pinyinGenerator = new PinyinVariantGenerator();
         this.enablePinyin = enablePinyin;
         this.enablePinyinInitial = enablePinyinInitial;
@@ -33,7 +31,7 @@ public class VariantGenerator {
      */
     public Set<WordVariant> generateAllVariants(String word) {
         Set<WordVariant> variants = new HashSet<>();
-
+        
         if (word == null || word.isEmpty()) {
             return variants;
         }
@@ -43,8 +41,8 @@ public class VariantGenerator {
 
         // 拼音变体
         if (enablePinyin || enablePinyinInitial) {
-            Set<PinyinVariantGenerator.WordVariant> pinyinVariants =
-                    pinyinGenerator.generateVariants(word);
+            Set<PinyinVariantGenerator.WordVariant> pinyinVariants = 
+                pinyinGenerator.generateVariants(word);
             for (PinyinVariantGenerator.WordVariant pv : pinyinVariants) {
                 if (enablePinyin && pv.getType() == MatchType.PINYIN_FULL) {
                     variants.add(new WordVariant(pv.getVariant(), pv.getType()));
@@ -89,7 +87,7 @@ public class VariantGenerator {
         for (int i = 0; i < word.length(); i++) {
             char c = word.charAt(i);
             Set<Character> homophones = HomophoneDict.getHomophones(c);
-
+            
             Set<String> newVariants = new HashSet<>();
             for (String v : variants) {
                 for (char h : homophones) {
@@ -98,7 +96,7 @@ public class VariantGenerator {
                 }
             }
             variants.addAll(newVariants);
-
+            
             // 限制变体数量
             if (variants.size() > 50) {
                 break;
@@ -119,7 +117,7 @@ public class VariantGenerator {
         for (int i = 0; i < word.length(); i++) {
             char c = word.charAt(i);
             Set<Character> similarChars = SimilarCharDict.getSimilarChars(c);
-
+            
             Set<String> newVariants = new HashSet<>();
             for (String v : variants) {
                 for (char s : similarChars) {
@@ -128,7 +126,7 @@ public class VariantGenerator {
                 }
             }
             variants.addAll(newVariants);
-
+            
             // 限制变体数量
             if (variants.size() > 50) {
                 break;

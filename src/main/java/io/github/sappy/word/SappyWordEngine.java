@@ -2,21 +2,23 @@ package io.github.sappy.word;
 
 import io.github.sappy.word.core.AhoCorasickMatcher;
 import io.github.sappy.word.core.MatchResult;
+import io.github.sappy.word.core.MatchType;
 import io.github.sappy.word.core.SkipMatcher;
 import io.github.sappy.word.dict.WordSourceManager;
 import io.github.sappy.word.dict.WordSourceMode;
 import io.github.sappy.word.filter.FilterStrategy;
 import io.github.sappy.word.filter.WhiteList;
-import io.github.sappy.word.normalizer.NormalizedText;
 import io.github.sappy.word.normalizer.TextNormalizer;
+import io.github.sappy.word.normalizer.NormalizedText;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
  * Sappy-Word 敏感词过滤引擎
- * <p>
+ * 
  * 高性能敏感词检测与过滤，支持：
  * - 精确匹配
  * - 拼音匹配（全拼、首字母）
@@ -24,7 +26,7 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * - 同音字/形近字匹配
  * - 跳词匹配
  * - 白名单过滤
- *
+ * 
  * @author sappy
  * @version 1.0.0
  */
@@ -36,7 +38,7 @@ public class SappyWordEngine {
     private final WhiteList whiteList;
     private final SkipMatcher skipMatcher;
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
-
+    
     private volatile AhoCorasickMatcher matcher;
     private volatile boolean dirty = true;
 
@@ -46,9 +48,9 @@ public class SappyWordEngine {
         this.textNormalizer = new TextNormalizer(config);
         this.whiteList = new WhiteList();
         this.skipMatcher = new SkipMatcher(
-                config.getIgnorableChars(),
-                config.getMaxSkipDistance(),
-                config.getMinCharDensity()
+            config.getIgnorableChars(),
+            config.getMaxSkipDistance(),
+            config.getMinCharDensity()
         );
         this.matcher = new AhoCorasickMatcher();
     }
@@ -196,12 +198,29 @@ public class SappyWordEngine {
         if (text == null || text.isEmpty()) {
             return false;
         }
-
+        
         lock.readLock().lock();
         try {
             ensureBuilt();
             NormalizedText normalized = textNormalizer.normalize(text);
-            return matcher.contains(normalized.getNormalized());
+            
+            // 1. 先用AC自动机快速检测
+            if (matcher.contains(normalized.getNormalized())) {
+                return true;
+            }
+            
+            // 2. 如果启用跳词匹配，再检测跳词
+            if (config.isEnableSkipMatch()) {
+                Collection<String> allWords = wordSourceManager.getEffectiveWords();
+                for (String word : allWords) {
+                    List<MatchResult> skipMatches = skipMatcher.findSkipMatches(text, word);
+                    if (!skipMatches.isEmpty()) {
+                        return true;
+                    }
+                }
+            }
+            
+            return false;
         } finally {
             lock.readLock().unlock();
         }
@@ -214,18 +233,54 @@ public class SappyWordEngine {
         if (text == null || text.isEmpty()) {
             return java.util.Collections.emptyList();
         }
-
+        
         lock.readLock().lock();
         try {
             ensureBuilt();
             NormalizedText normalized = textNormalizer.normalize(text);
-            List<MatchResult> matches = matcher.findAll(normalized.getNormalized());
-
-            // 应用白名单过滤
+            
+            // 1. AC自动机精确匹配
+            List<MatchResult> matches = new ArrayList<>(matcher.findAll(normalized.getNormalized()));
+            
+            // 2. 跳词匹配（如果启用）
+            if (config.isEnableSkipMatch()) {
+                Collection<String> allWords = wordSourceManager.getEffectiveWords();
+                for (String word : allWords) {
+                    List<MatchResult> skipMatches = skipMatcher.findSkipMatches(text, word);
+                    // 添加跳词匹配结果，避免重复
+                    for (MatchResult skipMatch : skipMatches) {
+                        if (!isDuplicate(matches, skipMatch)) {
+                            matches.add(skipMatch);
+                        }
+                    }
+                }
+            }
+            
+            // 3. 应用白名单过滤
             return whiteList.filter(text, matches);
         } finally {
             lock.readLock().unlock();
         }
+    }
+    
+    /**
+     * 检查是否为重复匹配
+     */
+    private boolean isDuplicate(List<MatchResult> matches, MatchResult newMatch) {
+        for (MatchResult existing : matches) {
+            // 如果位置重叠，认为是重复
+            if (isOverlap(existing, newMatch)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    /**
+     * 检查两个匹配是否重叠
+     */
+    private boolean isOverlap(MatchResult m1, MatchResult m2) {
+        return !(m1.getEndIndex() <= m2.getStartIndex() || m2.getEndIndex() <= m1.getStartIndex());
     }
 
     /**
@@ -235,13 +290,13 @@ public class SappyWordEngine {
         if (text == null || text.isEmpty()) {
             return null;
         }
-
+        
         lock.readLock().lock();
         try {
             ensureBuilt();
             NormalizedText normalized = textNormalizer.normalize(text);
             MatchResult match = matcher.findFirst(normalized.getNormalized());
-
+            
             // 检查白名单
             if (match != null && whiteList.isWhiteListed(text, match)) {
                 return null;
@@ -259,7 +314,7 @@ public class SappyWordEngine {
         if (text == null || text.isEmpty()) {
             return text;
         }
-
+        
         lock.readLock().lock();
         try {
             ensureBuilt();
@@ -267,7 +322,7 @@ public class SappyWordEngine {
             if (matches.isEmpty()) {
                 return text;
             }
-
+            
             // 使用 AC 自动机的替换方法
             return matcher.replace(text, replacement);
         } finally {
@@ -282,7 +337,7 @@ public class SappyWordEngine {
         if (text == null || text.isEmpty()) {
             return text;
         }
-
+        
         lock.readLock().lock();
         try {
             ensureBuilt();

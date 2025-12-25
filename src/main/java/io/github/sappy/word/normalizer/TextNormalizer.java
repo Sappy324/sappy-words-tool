@@ -4,7 +4,7 @@ import io.github.sappy.word.SappyWordConfig;
 
 /**
  * 文本标准化器
- * <p>
+ * 
  * 支持：
  * - 全角转半角
  * - 繁体转简体
@@ -121,48 +121,21 @@ public class TextNormalizer {
         // 常见的同形字映射
         switch (c) {
             // 数字同形字
-            case 'О':
-            case 'о':
-            case 'Ο':
-            case 'ο':
-                return 'o';  // 西里尔/希腊字母 O
-            case 'І':
-            case 'і':
-            case 'Ι':
-            case 'ι':
-                return 'i';  // 西里尔/希腊字母 I
-            case 'А':
-            case 'а':
-            case 'Α':
-            case 'α':
-                return 'a';  // 西里尔/希腊字母 A
-            case 'Е':
-            case 'е':
-            case 'Ε':
-            case 'ε':
-                return 'e';  // 西里尔/希腊字母 E
-            case '①':
-                return '1';
-            case '②':
-                return '2';
-            case '③':
-                return '3';
-            case '④':
-                return '4';
-            case '⑤':
-                return '5';
-            case '⑥':
-                return '6';
-            case '⑦':
-                return '7';
-            case '⑧':
-                return '8';
-            case '⑨':
-                return '9';
-            case '⑩':
-                return '0';
-            default:
-                return c;
+            case 'О': case 'о': case 'Ο': case 'ο': return 'o';  // 西里尔/希腊字母 O
+            case 'І': case 'і': case 'Ι': case 'ι': return 'i';  // 西里尔/希腊字母 I
+            case 'А': case 'а': case 'Α': case 'α': return 'a';  // 西里尔/希腊字母 A
+            case 'Е': case 'е': case 'Ε': case 'ε': return 'e';  // 西里尔/希腊字母 E
+            case '①': return '1';
+            case '②': return '2';
+            case '③': return '3';
+            case '④': return '4';
+            case '⑤': return '5';
+            case '⑥': return '6';
+            case '⑦': return '7';
+            case '⑧': return '8';
+            case '⑨': return '9';
+            case '⑩': return '0';
+            default: return c;
         }
     }
 

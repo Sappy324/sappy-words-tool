@@ -10,7 +10,7 @@ import java.util.zip.CRC32;
 
 /**
  * 引擎序列化器
- * <p>
+ * 
  * 支持将敏感词列表序列化为二进制格式，实现快速加载
  */
 public class EngineSerializer {
@@ -27,32 +27,32 @@ public class EngineSerializer {
 
         // 写入魔数
         dos.writeInt(MAGIC);
-
+        
         // 写入版本
         dos.writeInt(VERSION);
-
+        
         // 写入词数量
         dos.writeInt(words.size());
-
+        
         // 写入每个词
         for (String word : words) {
             dos.writeUTF(word);
         }
-
+        
         dos.flush();
         byte[] data = baos.toByteArray();
-
+        
         // 计算并追加校验和
         CRC32 crc = new CRC32();
         crc.update(data);
         long checksum = crc.getValue();
-
+        
         ByteArrayOutputStream finalBaos = new ByteArrayOutputStream();
         finalBaos.write(data);
         DataOutputStream finalDos = new DataOutputStream(finalBaos);
         finalDos.writeLong(checksum);
         finalDos.flush();
-
+        
         return finalBaos.toByteArray();
     }
 
@@ -63,48 +63,48 @@ public class EngineSerializer {
         if (data.length < 8) {
             throw new IOException("Invalid data: too short");
         }
-
+        
         // 验证校验和
         byte[] payload = new byte[data.length - 8];
         System.arraycopy(data, 0, payload, 0, payload.length);
-
+        
         CRC32 crc = new CRC32();
         crc.update(payload);
         long expectedChecksum = crc.getValue();
-
+        
         ByteArrayInputStream checksumBais = new ByteArrayInputStream(data, data.length - 8, 8);
         DataInputStream checksumDis = new DataInputStream(checksumBais);
         long actualChecksum = checksumDis.readLong();
-
+        
         if (expectedChecksum != actualChecksum) {
             throw new IOException("Checksum verification failed");
         }
-
+        
         // 读取数据
         ByteArrayInputStream bais = new ByteArrayInputStream(payload);
         DataInputStream dis = new DataInputStream(bais);
-
+        
         // 验证魔数
         int magic = dis.readInt();
         if (magic != MAGIC) {
             throw new IOException("Invalid magic number");
         }
-
+        
         // 验证版本
         int version = dis.readInt();
         if (version != VERSION) {
             throw new IOException("Unsupported version: " + version);
         }
-
+        
         // 读取词数量
         int count = dis.readInt();
-
+        
         // 读取词
         Set<String> words = new HashSet<>();
         for (int i = 0; i < count; i++) {
             words.add(dis.readUTF());
         }
-
+        
         return words;
     }
 

@@ -5,20 +5,11 @@ package io.github.sappy.word.core;
  */
 public class MatchResult {
 
-    // 原始敏感词
-    private final String word;
-
-    // 实际匹配到的文本
-    private final String matchedText;
-
-    // 起始位置
-    private final int startIndex;
-
-    // 结束位置
-    private final int endIndex;
-
-    // 匹配类型
-    private final MatchType matchType;
+    private final String word;          // 原始敏感词
+    private final String matchedText;   // 实际匹配到的文本
+    private final int startIndex;       // 起始位置
+    private final int endIndex;         // 结束位置
+    private final MatchType matchType;  // 匹配类型
 
     public MatchResult(String word, int startIndex, int endIndex) {
         this(word, word, startIndex, endIndex, MatchType.EXACT);
@@ -69,12 +60,8 @@ public class MatchResult {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
         MatchResult that = (MatchResult) o;
         return startIndex == that.startIndex &&
                 endIndex == that.endIndex &&

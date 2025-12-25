@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 删除策略
- * <p>
+ * 
  * 直接删除敏感词
  */
 public class DeleteStrategy implements FilterStrategy {

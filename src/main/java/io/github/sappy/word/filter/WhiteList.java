@@ -2,16 +2,13 @@ package io.github.sappy.word.filter;
 
 import io.github.sappy.word.core.MatchResult;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 /**
  * 白名单管理器
- * <p>
+ * 
  * 支持：
  * - 精确匹配白名单
  * - 上下文白名单

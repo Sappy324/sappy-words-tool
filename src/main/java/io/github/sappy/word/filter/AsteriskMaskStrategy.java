@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * 星号替换策略
- * <p>
+ * 
  * 将敏感词替换为固定的星号字符串，如 "***"
  */
 public class AsteriskMaskStrategy implements FilterStrategy {

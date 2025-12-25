@@ -8,7 +8,7 @@ import java.util.function.Function;
 
 /**
  * 回调策略
- * <p>
+ * 
  * 使用自定义回调函数处理敏感词替换
  */
 public class CallbackStrategy implements FilterStrategy {

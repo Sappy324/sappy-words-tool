@@ -16,7 +16,7 @@ public class Statistics {
     private final AtomicLong matchCount = new AtomicLong(0);
     private final AtomicLong totalCheckTime = new AtomicLong(0);
     private final AtomicLong totalFilterTime = new AtomicLong(0);
-
+    
     private final Map<MatchType, AtomicLong> matchTypeStats = new EnumMap<>(MatchType.class);
 
     public Statistics() {

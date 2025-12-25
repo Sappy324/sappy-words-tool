@@ -6,7 +6,7 @@ import java.util.*;
 
 /**
  * 拼音变体生成器
- * <p>
+ * 
  * 支持：
  * - 全拼生成
  * - 首字母生成
@@ -20,7 +20,7 @@ public class PinyinVariantGenerator {
      */
     public Set<WordVariant> generateVariants(String word) {
         Set<WordVariant> variants = new HashSet<>();
-
+        
         if (word == null || word.isEmpty()) {
             return variants;
         }
@@ -111,7 +111,7 @@ public class PinyinVariantGenerator {
                 }
             }
             result = newResult;
-
+            
             // 限制组合数量，防止爆炸
             if (result.size() > 100) {
                 return result.subList(0, 100);

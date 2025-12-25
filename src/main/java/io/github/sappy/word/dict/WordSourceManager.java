@@ -5,14 +5,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 词库来源管理器
- * <p>
+ * 
  * 支持三种模式：
  * - BUILTIN: 仅使用内置词库
  * - CUSTOM: 仅使用用户自定义词
@@ -52,12 +50,12 @@ public class WordSourceManager {
         if (builtinLoaded) {
             return;
         }
-
+        
         synchronized (builtinWords) {
             if (builtinLoaded) {
                 return;
             }
-
+            
             try (InputStream is = getClass().getResourceAsStream(BUILTIN_DICT_PATH)) {
                 if (is != null) {
                     try (BufferedReader reader = new BufferedReader(
@@ -74,7 +72,7 @@ public class WordSourceManager {
             } catch (IOException e) {
                 // 忽略加载失败，使用空词库
             }
-
+            
             builtinLoaded = true;
         }
     }

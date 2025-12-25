@@ -4,7 +4,7 @@ import java.util.*;
 
 /**
  * AC自动机匹配器
- * <p>
+ * 
  * 基于 Aho-Corasick 算法实现的多模式字符串匹配
  * 时间复杂度: O(n + m + z)，其中 n 是文本长度，m 是模式总长度，z 是匹配数
  */
@@ -142,7 +142,7 @@ public class AhoCorasickMatcher {
                 int start = i - node.pattern.length() + 1;
                 results.add(new MatchResult(node.pattern, start, i + 1));
             }
-
+            
             // 收集 fail 链上的匹配
             for (String pattern : node.output) {
                 int start = i - pattern.length() + 1;
@@ -176,7 +176,7 @@ public class AhoCorasickMatcher {
                 int start = i - node.pattern.length() + 1;
                 return new MatchResult(node.pattern, start, i + 1);
             }
-
+            
             if (!node.output.isEmpty()) {
                 String pattern = node.output.get(0);
                 int start = i - pattern.length() + 1;
